@@ -579,10 +579,12 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
             if (isAndroid())
             {
                 restoreAndroidFoodStats();
+                // Potion immunity is independent of battery charge; an empty Android
+                // must not regain effects just because it has run out of power.
+                managePotionEffects();
 
                 if (getEnergyStored() > 0) {
                     manageHasPower();
-                    managePotionEffects();
                     if (hasRunOutOfPower) {
                         manageStatAttributeModifiers();
                         hasRunOutOfPower = false;

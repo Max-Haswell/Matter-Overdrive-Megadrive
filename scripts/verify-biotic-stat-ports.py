@@ -302,6 +302,13 @@ def main() -> int:
         if token not in android_tick:
             raise AssertionError(f"AndroidPlayer.onAndroidTick: missing power-transition update {token!r}")
 
+    potion_immunity = android_tick.find("managePotionEffects();")
+    power_gate = android_tick.find("if (getEnergyStored() > 0)")
+    if potion_immunity < 0 or power_gate < 0 or potion_immunity > power_gate:
+        raise AssertionError("AndroidPlayer.onAndroidTick: potion immunity must run before the battery-power branch")
+    if android_tick.count("managePotionEffects();") != 1:
+        raise AssertionError("AndroidPlayer.onAndroidTick: potion immunity must run exactly once per Android server tick")
+
     # CE stat descriptions preview the next unlock level, capped at the supported maximum.
     preview_level = lambda current, maximum: max(0, min(current + 1, maximum))
     assert preview_level(0, 4) == 1
